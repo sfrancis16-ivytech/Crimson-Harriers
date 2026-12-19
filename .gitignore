@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# Local-only working files (kept off GitHub on purpose)
+verification/
+staged-teammates/
+_before-final-edits*/
+Final Submission/
+For Shenease/
+Module 2 Alternate/
+PROJECT_AUDIT.md
+*.docx
+__pycache__/
