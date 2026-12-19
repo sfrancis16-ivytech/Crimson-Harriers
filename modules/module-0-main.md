@@ -1,6 +1,6 @@
-# Module 0 — Main Program
+# Module 0: Main Program
 
-**Owner:** Steven Francis · **Status:** Draft 1 (Oct 3, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
+**Owner:** Steven Francis · **Status:** Final (Dec 16, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
 
 ## What this module does
 
@@ -34,13 +34,17 @@ start
       string REPORT_CHOICE  = "2"
       string EXIT_CHOICE    = "3"
       string RESULTS_FILE   = "PayrollResults.csv"
-      num    REG_HOURS      = 40            // used by Andrea
-      num    OT_RATE        = 1.5           // used by Andrea
-      num    STATE_TAX_RATE = 0.056         // used by Andrea
-      num    FED_TAX_RATE   = 0.079         // used by Andrea
-      num    MAX_HOURS      = 60            // used by Shenease (hours above this get flagged)
+      num    REG_HOURS      = 40            // Module 3: hours paid at the regular rate
+      num    OT_RATE        = 1.5           // Module 3: overtime multiplier
+      num    STATE_TAX_RATE = 0.056         // Module 4
+      num    FED_TAX_RATE   = 0.079         // Module 4
+      num    MAX_HOURS      = 60            // Module 1: hours above this must be confirmed and get flagged
+      num    HOURS_IN_WEEK  = 168           // Module 1: hours above this are rejected
+      num    ID_LENGTH      = 4             // Module 1: employee IDs are exactly 4 digits
+      num    MAX_DEPENDENTS = 20            // Module 1: dependents must be 0 to 20
+      string PAY_RATES_FILE = "pay-rates.csv"   // Module 2: the pay rates table, primary key Employee ID
 
-      // ---------- Main program variables (Steven) ----------
+      // ---------- Main program variables (Module 0) ----------
       string loggedIn      = "N"
       string codeEntered
       num    attemptCount  = 0
@@ -48,7 +52,7 @@ start
       num    employeeCount = 0
       string payrollHasRun = "N"
 
-      // ---------- Employee entry and rate lookup (Shenease) ----------
+      // ---------- Employee entry and rate lookup (Modules 1 and 2) ----------
       string empFirstName
       string empLastName
       string empID
@@ -57,7 +61,7 @@ start
       num    hourlyRate
       string entryStatus                    // "OK", "FLAGGED", "SKIPPED" or "ERROR"
 
-      // ---------- Pay calculations (Andrea) ----------
+      // ---------- Pay calculations (Modules 3 and 4) ----------
       num regularPay
       num overtimePay
       num grossPay                          // the pre-tax amount
@@ -65,7 +69,7 @@ start
       num fedTax
       num netPay                            // the post-tax amount
 
-      // ---------- Results and totals (Steven) ----------
+      // ---------- Results and totals (Module 5) ----------
       OutputFile payrollSheet
       num processedCount
       num flaggedCount
@@ -131,23 +135,23 @@ return
 
 
 runPayroll()
-   startResults()                           // Module 5 (Steven)
+   startResults()                           // Module 5
    employeeCount = 0
    while employeeCount < NUM_EMPLOYEES
       employeeCount = employeeCount + 1
       resetEmployeeValues()
       output "Employee ", employeeCount, " of ", NUM_EMPLOYEES
-      getEmployeeInfo()                     // Module 1 (Shenease)
+      getEmployeeInfo()                     // Module 1
       if entryStatus <> "SKIPPED" then
-         getHourlyRate()                    // Module 2 (Shenease)
+         getHourlyRate()                    // Module 2
       endif
       if entryStatus <> "SKIPPED" then
-         calculateGrossPay()                // Module 3 (Andrea)
-         calculateTaxes()                   // Module 4 (Andrea)
+         calculateGrossPay()                // Module 3
+         calculateTaxes()                   // Module 4
       endif
-      recordResults()                       // Module 5 (Steven)
+      recordResults()                       // Module 5
    endwhile
-   finishResults()                          // Module 5 (Steven)
+   finishResults()                          // Module 5
 return
 
 
@@ -178,22 +182,29 @@ return
 - **Why the menu choice is a string.** The choice is compared to "1", "2" and "3" as text. That way letters or a blank entry are simply "not a match" and get rejected, with no chance of a number-conversion error.
 - **Why `getHourlyRate()` sits inside an `if`.** If entry failed, there is no valid ID to look up. The second `if` is separate because the rate lookup can also mark an employee `SKIPPED` (ID not in the database).
 - **Running payroll twice.** Choosing 1 again starts a fresh run. `startResults()` sets the totals back to zero and starts a new results file.
-- **Later modules.** In Module 8 the rate lookup changes to a real database. Only the inside of `getHourlyRate()` changes. Main stays the same.
+- **The database lookup.** The hourly rate comes from the pay rates table inside `getHourlyRate()`. Main never opens the table, so the table could move to a full database system without changing main.
+- **Control structures.** Main uses all three: sequence (`housekeeping()` then the menu then `endOfJob()`), selection (the `if` on the menu choice and on `entryStatus`) and loops (the access code, the menu and the 10 employees). The access code and employee loops each join two tests with `AND`.
+
+## Changes since Draft 1
+
+- Declared four constants that Modules 1 and 2 need: `HOURS_IN_WEEK`, `ID_LENGTH`, `MAX_DEPENDENTS` and `PAY_RATES_FILE`. They are also listed in `system-design.md` (Draft 3).
+- Comments now name modules instead of people, so they stay correct if a module changes owner.
+- No change to the logic. The 10-employee integration run gives the same results as Draft 1.
 
 ## Test scenarios
 
-Tested by a teammate (we each test someone else's module). Tester fills in the last two columns.
+Run on Dec 16, 2026 by following the pseudocode above statement by statement with a small trace script. Method and full log are in `tests/test-log.md`.
 
 | # | Scenario | Input | Expected result | Actual | Pass/Fail |
 |---|---|---|---|---|---|
-| M0-1 | Correct code, first try | `PAY2026` | Menu appears | | |
-| M0-2 | Wrong twice, then correct | `x`, `abc`, `PAY2026` | "Incorrect code" twice (attempts left 2, then 1), then menu appears | | |
-| M0-3 | Wrong three times | `a`, `b`, `c` | "Access denied", menu never appears, "End of program." | | |
-| M0-4 | Right code, wrong case | `pay2026` | Treated as incorrect | | |
-| M0-5 | Invalid menu choices | `0`, `5`, `abc`, blank | "Invalid choice" each time, asks again | | |
-| M0-6 | Exit right away | `3` | "End of program.", no payroll run, no results file | | |
-| M0-7 | Run payroll | `1` | Counter shows "Employee 1 of 10" through "Employee 10 of 10", then summary, then menu again | | |
-| M0-8 | Entry module skips an employee | Employee marked `SKIPPED` in entry | Rate lookup and pay modules are not called; row saved as `SKIPPED`; loop moves on | | |
-| M0-9 | ID not in database | Rate lookup marks `SKIPPED` | Pay modules are not called; row saved as `SKIPPED` | | |
-| M0-10 | No carry-over | A skipped employee right after a paid one | Skipped row shows zeros, not the previous employee's pay | | |
-| M0-11 | Run payroll twice | `1`, then `1` again | Second run starts fresh; totals are not doubled | | |
+| M0-1 | Correct code, first try | `PAY2026` | Menu appears | Accepted on try 1, menu shown | Pass |
+| M0-2 | Wrong twice, then correct | `x`, `abc`, `PAY2026` | "Incorrect code" twice (attempts left 2, then 1), then menu appears | "Incorrect code" twice (attempts left 2, 1), then menu shown | Pass |
+| M0-3 | Wrong three times | `a`, `b`, `c` | "Access denied", menu never appears, "End of program." | "Access denied" after 3 tries, no menu, "End of program." | Pass |
+| M0-4 | Right code, wrong case | `pay2026` | Treated as incorrect | pay2026 rejected as incorrect | Pass |
+| M0-5 | Invalid menu choices | `0`, `5`, `abc`, blank | "Invalid choice" each time, asks again | "Invalid choice" 4 times, asked again each time | Pass |
+| M0-6 | Exit right away | `3` | "End of program.", no payroll run, no results file | Ended with no payroll run and no results file | Pass |
+| M0-7 | Run payroll | `1` | Counter shows "Employee 1 of 10" through "Employee 10 of 10", then summary, then menu again | "Employee 1 of 10" through "Employee 10 of 10", then summary, then menu | Pass |
+| M0-8 | Entry module skips an employee | Employee marked `SKIPPED` in entry | Rate lookup and pay modules are not called; row saved as `SKIPPED`; loop moves on | Rate and pay modules not called for that employee, row saved as SKIPPED, loop continued | Pass |
+| M0-9 | ID not in database | Rate lookup marks `SKIPPED` | Pay modules are not called; row saved as `SKIPPED` | 9999 marked SKIPPED, pay modules not called | Pass |
+| M0-10 | No carry-over | A skipped employee right after a paid one | Skipped row shows zeros for rate, pay and taxes, not the previous employee's pay | Row 9 (skipped) holds zeros for rate, pay and taxes, not row 8's $741.00 | Pass |
+| M0-11 | Run payroll twice | `1`, then `1` again | Second run starts fresh; totals are not doubled | Second run total gross $8,111.75, not doubled | Pass |
