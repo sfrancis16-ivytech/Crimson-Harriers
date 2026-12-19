@@ -1,0 +1,457 @@
+PAYROLL PROGRAM
+Crimson Harriers (Red Group 1), SDEV120 Computing Logic, Fall 2026
+Steven Francis, Group Leader
+
+
+// ======================================================================
+// MODULE 0. MAIN PROGRAM
+// ======================================================================
+
+start
+   Declarations
+      // ---------- Constants ----------
+      num    NUM_EMPLOYEES  = 10
+      num    MAX_ATTEMPTS   = 3
+      string ACCESS_CODE    = "PAY2026"     // in a real system this would be stored securely, not in the program
+      string RUN_CHOICE     = "1"
+      string REPORT_CHOICE  = "2"
+      string EXIT_CHOICE    = "3"
+      string RESULTS_FILE   = "PayrollResults.csv"
+      num    REG_HOURS      = 40            // Module 3: hours paid at the regular rate
+      num    OT_RATE        = 1.5           // Module 3: overtime multiplier
+      num    STATE_TAX_RATE = 0.056         // Module 4
+      num    FED_TAX_RATE   = 0.079         // Module 4
+      num    MAX_HOURS      = 60            // Module 1: hours above this must be confirmed and get flagged
+      num    HOURS_IN_WEEK  = 168           // Module 1: hours above this are rejected
+      num    ID_LENGTH      = 4             // Module 1: employee IDs are exactly 4 digits
+      num    MAX_DEPENDENTS = 20            // Module 1: dependents must be 0 to 20
+      string PAY_RATES_FILE = "pay-rates.csv"   // Module 2: the pay rates table, primary key Employee ID
+
+      // ---------- Main program variables (Module 0) ----------
+      string loggedIn      = "N"
+      string codeEntered
+      num    attemptCount  = 0
+      string menuChoice
+      num    employeeCount = 0
+      string payrollHasRun = "N"
+
+      // ---------- Employee entry and rate lookup (Modules 1 and 2) ----------
+      string empFirstName
+      string empLastName
+      string empID
+      num    numDependents
+      num    hoursWorked
+      num    hourlyRate
+      string entryStatus                    // "OK", "FLAGGED", "SKIPPED" or "ERROR"
+
+      // ---------- Pay calculations (Modules 3 and 4) ----------
+      num regularPay
+      num overtimePay
+      num grossPay                          // the pre-tax amount
+      num stateTax
+      num fedTax
+      num netPay                            // the post-tax amount
+
+      // ---------- Results and totals (Module 5) ----------
+      OutputFile payrollSheet
+      num processedCount
+      num flaggedCount
+      num skippedCount
+      num errorCount
+      num totalGrossPay
+      num totalStateTax
+      num totalFedTax
+      num totalNetPay
+
+   housekeeping()
+   if loggedIn = "Y" then
+      getMenuChoice()
+      while menuChoice <> EXIT_CHOICE
+         if menuChoice = RUN_CHOICE then
+            runPayroll()
+         else
+            displaySummary()
+         endif
+         getMenuChoice()
+      endwhile
+   endif
+   endOfJob()
+stop
+
+
+housekeeping()
+   output "PAYROLL PROGRAM"
+   loginCheck()
+return
+
+
+loginCheck()
+   attemptCount = 0
+   while loggedIn = "N" AND attemptCount < MAX_ATTEMPTS
+      output "Enter the payroll access code: "
+      input codeEntered
+      attemptCount = attemptCount + 1
+      if codeEntered = ACCESS_CODE then
+         loggedIn = "Y"
+      else
+         output "Incorrect code. Attempts left: ", MAX_ATTEMPTS - attemptCount
+      endif
+   endwhile
+   if loggedIn = "N" then
+      output "Access denied. Too many incorrect attempts."
+   endif
+return
+
+
+getMenuChoice()
+   output "PAYROLL MENU"
+   output "1 - Run payroll for ", NUM_EMPLOYEES, " employees"
+   output "2 - View payroll summary"
+   output "3 - Exit"
+   output "Enter your choice (1-3): "
+   input menuChoice
+   while menuChoice <> RUN_CHOICE AND menuChoice <> REPORT_CHOICE AND menuChoice <> EXIT_CHOICE
+      output "Invalid choice. Please enter 1, 2 or 3: "
+      input menuChoice
+   endwhile
+return
+
+
+runPayroll()
+   startResults()                           // Module 5
+   employeeCount = 0
+   while employeeCount < NUM_EMPLOYEES
+      employeeCount = employeeCount + 1
+      resetEmployeeValues()
+      output "Employee ", employeeCount, " of ", NUM_EMPLOYEES
+      getEmployeeInfo()                     // Module 1
+      if entryStatus <> "SKIPPED" then
+         getHourlyRate()                    // Module 2
+      endif
+      if entryStatus <> "SKIPPED" then
+         calculateGrossPay()                // Module 3
+         calculateTaxes()                   // Module 4
+      endif
+      recordResults()                       // Module 5
+   endwhile
+   finishResults()                          // Module 5
+return
+
+
+resetEmployeeValues()
+   empFirstName  = ""
+   empLastName   = ""
+   empID         = ""
+   numDependents = 0
+   hoursWorked   = 0
+   hourlyRate    = 0
+   regularPay    = 0
+   overtimePay   = 0
+   grossPay      = 0
+   stateTax      = 0
+   fedTax        = 0
+   netPay        = 0
+   entryStatus   = "OK"
+return
+
+
+endOfJob()
+   output "End of program."
+return
+
+
+// ======================================================================
+// MODULE 1. EMPLOYEE INFORMATION
+// ======================================================================
+
+getEmployeeInfo()
+   Declarations
+      string entry                          // what the clerk typed
+      string confirmAnswer                  // Y to confirm unusual hours
+      string validEntry                     // "Y" once the current entry passes its checks
+      num    tries                          // tries used on the current entry
+      num    pos                            // position of the character being checked
+      num    digitCount                     // digits found in the ID
+
+   // ---------- First name ----------
+   tries = 0
+   validEntry = "N"
+   while validEntry = "N" AND tries < MAX_ATTEMPTS
+      output "Enter the employee's first name: "
+      input entry
+      tries = tries + 1
+      if trim(entry) = "" then
+         output "First name cannot be blank."
+      else
+         empFirstName = trim(entry)
+         validEntry = "Y"
+      endif
+   endwhile
+   if validEntry = "N" then
+      output "No first name after ", MAX_ATTEMPTS, " tries. Employee skipped."
+      entryStatus = "SKIPPED"
+   endif
+
+   // ---------- Last name ----------
+   if entryStatus <> "SKIPPED" then
+      tries = 0
+      validEntry = "N"
+      while validEntry = "N" AND tries < MAX_ATTEMPTS
+         output "Enter the employee's last name: "
+         input entry
+         tries = tries + 1
+         if trim(entry) = "" then
+            output "Last name cannot be blank."
+         else
+            empLastName = trim(entry)
+            validEntry = "Y"
+         endif
+      endwhile
+      if validEntry = "N" then
+         output "No last name after ", MAX_ATTEMPTS, " tries. Employee skipped."
+         entryStatus = "SKIPPED"
+      endif
+   endif
+
+   // ---------- Employee ID ----------
+   if entryStatus <> "SKIPPED" then
+      tries = 0
+      validEntry = "N"
+      while validEntry = "N" AND tries < MAX_ATTEMPTS
+         output "Enter the employee ID (", ID_LENGTH, " digits): "
+         input entry
+         tries = tries + 1
+         digitCount = 0
+         pos = 1
+         while pos <= length(entry)
+            if substring(entry, pos, 1) >= "0" AND substring(entry, pos, 1) <= "9" then
+               digitCount = digitCount + 1
+            endif
+            pos = pos + 1
+         endwhile
+         if length(entry) = ID_LENGTH AND digitCount = ID_LENGTH then
+            empID = entry
+            validEntry = "Y"
+         else
+            output "The employee ID must be exactly ", ID_LENGTH, " digits."
+         endif
+      endwhile
+      if validEntry = "N" then
+         output "No valid employee ID after ", MAX_ATTEMPTS, " tries. Employee skipped."
+         entryStatus = "SKIPPED"
+      endif
+   endif
+
+   // ---------- Dependents ----------
+   if entryStatus <> "SKIPPED" then
+      tries = 0
+      validEntry = "N"
+      while validEntry = "N" AND tries < MAX_ATTEMPTS
+         output "Enter the number of dependents: "
+         input entry
+         tries = tries + 1
+         if NOT isNumeric(entry) then
+            output "Dependents must be a number."
+         else
+            numDependents = toNumber(entry)
+            if numDependents < 0 OR numDependents > MAX_DEPENDENTS OR numDependents <> trunc(numDependents) then
+               output "Dependents must be a whole number from 0 to ", MAX_DEPENDENTS, "."
+               numDependents = 0
+            else
+               validEntry = "Y"
+            endif
+         endif
+      endwhile
+      if validEntry = "N" then
+         output "No valid number of dependents after ", MAX_ATTEMPTS, " tries. Employee skipped."
+         entryStatus = "SKIPPED"
+      endif
+   endif
+
+   // ---------- Hours worked ----------
+   if entryStatus <> "SKIPPED" then
+      tries = 0
+      validEntry = "N"
+      while validEntry = "N" AND tries < MAX_ATTEMPTS
+         output "Enter the hours worked this week: "
+         input entry
+         tries = tries + 1
+         if NOT isNumeric(entry) then
+            output "Hours must be a number, such as 40 or 37.5."
+         else
+            hoursWorked = toNumber(entry)
+            if hoursWorked < 0 OR hoursWorked > HOURS_IN_WEEK then
+               output "Hours must be from 0 to ", HOURS_IN_WEEK, "."
+               hoursWorked = 0
+            else
+               if hoursWorked > MAX_HOURS then
+                  output hoursWorked, " hours is unusual. Enter Y to confirm, or anything else to re-enter: "
+                  input confirmAnswer
+                  if confirmAnswer = "Y" OR confirmAnswer = "y" then
+                     entryStatus = "FLAGGED"
+                     validEntry = "Y"
+                  else
+                     hoursWorked = 0
+                  endif
+               else
+                  validEntry = "Y"
+               endif
+            endif
+         endif
+      endwhile
+      if validEntry = "N" then
+         output "No valid hours after ", MAX_ATTEMPTS, " tries. Employee skipped."
+         entryStatus = "SKIPPED"
+      endif
+   endif
+return
+
+
+// ======================================================================
+// MODULE 2. RATE LOOKUP
+// ======================================================================
+
+getHourlyRate()
+   Declarations
+      InputFile rateFile
+      string    headerLine                  // the field names on the first line
+      string    fileID                      // Employee ID of the current record
+      num       fileRate                    // Hourly Rate of the current record
+      string    found = "N"
+
+   open rateFile PAY_RATES_FILE
+   input headerLine from rateFile           // skip the field names
+   input fileID, fileRate from rateFile     // read the first record
+   while NOT eof AND found = "N"
+      if fileID = empID then
+         hourlyRate = fileRate
+         found = "Y"
+      else
+         input fileID, fileRate from rateFile
+      endif
+   endwhile
+   close rateFile
+
+   if found = "N" then
+      output "Employee ID ", empID, " is not on file. Employee skipped."
+      entryStatus = "SKIPPED"
+   else
+      if hourlyRate <= 0 then
+         output "The rate on file for employee ID ", empID, " is not valid. Employee skipped."
+         hourlyRate = 0
+         entryStatus = "SKIPPED"
+      endif
+   endif
+return
+
+
+// ======================================================================
+// MODULE 3. GROSS PAY
+// ======================================================================
+
+calculateGrossPay()
+   if hoursWorked > REG_HOURS then
+      regularPay  = REG_HOURS * hourlyRate
+      overtimePay = (hoursWorked - REG_HOURS) * hourlyRate * OT_RATE
+   else
+      regularPay  = hoursWorked * hourlyRate
+      overtimePay = 0
+   endif
+   regularPay  = round(regularPay, 2)
+   overtimePay = round(overtimePay, 2)
+   grossPay    = regularPay + overtimePay       // the pre-tax amount
+return
+
+
+// ======================================================================
+// MODULE 4. TAXES AND NET PAY
+// ======================================================================
+
+calculateTaxes()
+   stateTax = round(grossPay * STATE_TAX_RATE, 2)
+   fedTax   = round(grossPay * FED_TAX_RATE, 2)
+   netPay   = grossPay - stateTax - fedTax      // the post-tax amount
+return
+
+
+// ======================================================================
+// MODULE 5. RECORD RESULTS
+// ======================================================================
+
+startResults()
+   processedCount = 0
+   flaggedCount   = 0
+   skippedCount   = 0
+   errorCount     = 0
+   totalGrossPay  = 0
+   totalStateTax  = 0
+   totalFedTax    = 0
+   totalNetPay    = 0
+   open payrollSheet RESULTS_FILE
+   output "Employee ID", "Last Name", "First Name", "Dependents", "Hours Worked",
+          "Hourly Rate", "Regular Pay", "Overtime Pay", "Gross Pay (pre-tax)",
+          "State Tax", "Federal Tax", "Net Pay (post-tax)", "Status" to payrollSheet
+return
+
+
+recordResults()
+   // Security check: do the calculated amounts make sense?
+   if entryStatus <> "SKIPPED" then
+      if hourlyRate <= 0 OR grossPay < 0 OR netPay < 0 OR netPay > grossPay then
+         entryStatus = "ERROR"
+         output "Warning: pay amounts for employee ", empID, " do not make sense. Row marked ERROR."
+      endif
+   endif
+
+   // Every employee gets a row, whatever the status
+   output empID, empLastName, empFirstName, numDependents, hoursWorked,
+          hourlyRate, regularPay, overtimePay, grossPay,
+          stateTax, fedTax, netPay, entryStatus to payrollSheet
+
+   // Only good rows are added to the totals
+   if entryStatus = "SKIPPED" then
+      skippedCount = skippedCount + 1
+      output "Employee ", employeeCount, " was skipped."
+   else
+      if entryStatus = "ERROR" then
+         errorCount = errorCount + 1
+      else
+         processedCount = processedCount + 1
+         totalGrossPay  = totalGrossPay + grossPay
+         totalStateTax  = totalStateTax + stateTax
+         totalFedTax    = totalFedTax + fedTax
+         totalNetPay    = totalNetPay + netPay
+         if entryStatus = "FLAGGED" then
+            flaggedCount = flaggedCount + 1
+         endif
+         output "Saved: ", empFirstName, " ", empLastName, "   Net pay: $", netPay
+      endif
+   endif
+return
+
+
+finishResults()
+   output "TOTALS", "", "", "", "", "", "", "",
+          totalGrossPay, totalStateTax, totalFedTax, totalNetPay, "" to payrollSheet
+   close payrollSheet
+   payrollHasRun = "Y"
+   displaySummary()
+return
+
+
+displaySummary()
+   if payrollHasRun = "N" then
+      output "No payroll has been run yet. Choose option 1 first."
+   else
+      output "PAYROLL SUMMARY"
+      output "Employees paid:            ", processedCount
+      output "   of those, flagged:      ", flaggedCount
+      output "Employees skipped:         ", skippedCount
+      output "Rows with errors:          ", errorCount
+      output "Total gross pay (pre-tax): $", totalGrossPay
+      output "Total state tax:           $", totalStateTax
+      output "Total federal tax:         $", totalFedTax
+      output "Total net pay (post-tax):  $", totalNetPay
+      output "Results saved to ", RESULTS_FILE
+   endif
+return

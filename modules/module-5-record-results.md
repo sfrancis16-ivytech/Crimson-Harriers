@@ -1,6 +1,6 @@
-# Module 5 — Record Results and Summary
+# Module 5: Record Results and Summary
 
-**Owner:** Steven Francis · **Status:** Draft 1 (Oct 3, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
+**Owner:** Steven Francis · **Status:** Final (Dec 16, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
 
 ## What this module does
 
@@ -129,23 +129,23 @@ return
 ## Notes on the design
 
 - **A flagged employee is still paid.** `FLAGGED` means the entry was unusual but confirmed (for example, 80 hours). The row counts in the totals and also in the flagged count, so someone can review it.
-- **Zero hours is not an error.** Gross pay of 0 and net pay of 0 pass the check. Whether zero hours gets flagged is decided in the entry module.
+- **Zero hours is not an error.** Gross pay of 0 and net pay of 0 pass the check. Module 1 accepts zero hours without a flag.
 - **Reuse.** `displaySummary()` is written once and called from two places: the end of a payroll run and menu choice 2.
 
 ## Test scenarios
 
-Tested by a teammate (we each test someone else's module). Tester fills in the last two columns.
+Run on Dec 16, 2026 by following the pseudocode above statement by statement with a small trace script. Method and full log are in `tests/test-log.md`.
 
 | # | Scenario | Input | Expected result | Actual | Pass/Fail |
 |---|---|---|---|---|---|
-| M5-1 | Summary before any run | Menu `2` first | "No payroll has been run yet. Choose option 1 first." | | |
-| M5-2 | Header row | Start a run | First row of the file has the 13 headers in order, A through M | | |
-| M5-3 | Normal row | Status `OK`, gross 720.00, net 622.80 | Row written; paid count +1; totals go up by the row's amounts | | |
-| M5-4 | Flagged row | Status `FLAGGED`, 80 hours | Row written; counts as paid and as flagged; added to totals | | |
-| M5-5 | Skipped row | Status `SKIPPED` | Row written with zeros and status `SKIPPED`; skipped count +1; totals unchanged | | |
-| M5-6 | Net more than gross | gross 720.00, net 770.00 | Warning shown; row marked `ERROR`; error count +1; totals unchanged | | |
-| M5-7 | Negative pay or rate of 0 | net −50.00, or rate 0 | Row marked `ERROR`; totals unchanged | | |
-| M5-8 | Zero hours | hours 0, gross 0.00, net 0.00 | Accepted, not an error | | |
-| M5-9 | Totals add up | Three `OK` rows with gross 720.00, 672.00, 950.00 | Total gross 2,342.00; state 131.15; federal 185.02; net 2,025.83 | | |
-| M5-10 | End of a full run | 10 employees | Paid + skipped + errors = 10; `TOTALS` row is last; total gross − state − federal = total net | | |
-| M5-11 | Summary again | Menu `2` after a run | Same numbers as shown at the end of the run | | |
+| M5-1 | Summary before any run | Menu `2` first | "No payroll has been run yet. Choose option 1 first." | "No payroll has been run yet. Choose option 1 first." | Pass |
+| M5-2 | Header row | Start a run | First row of the file has the 13 headers in order, A through M | 13 headers in order, A through M | Pass |
+| M5-3 | Normal row | Status `OK`, gross 720.00, net 622.80 | Row written; paid count +1; totals go up by the row's amounts | Row written, paid count 1, totals up by $720.00 and $622.80 | Pass |
+| M5-4 | Flagged row | Status `FLAGGED`, 80 hours | Row written; counts as paid and as flagged; added to totals | Counted as paid and as flagged, $2,200.00 added | Pass |
+| M5-5 | Skipped row | Status `SKIPPED` | Row written with zeros for rate, pay and taxes, and status `SKIPPED`; skipped count +1; totals unchanged | Row saved as SKIPPED with zeros for rate, pay and taxes, skipped count 1, totals unchanged | Pass |
+| M5-6 | Net more than gross | gross 720.00, net 770.00 | Warning shown; row marked `ERROR`; error count +1; totals unchanged | Warning shown, row marked ERROR, error count 1, totals unchanged | Pass |
+| M5-7 | Negative pay or rate of 0 | net -50.00, or rate 0 | Row marked `ERROR`; totals unchanged | Both rows marked ERROR, totals unchanged | Pass |
+| M5-8 | Zero hours | hours 0, gross 0.00, net 0.00 | Accepted, not an error | Accepted, status OK | Pass |
+| M5-9 | Totals add up | Three `OK` rows with gross 720.00, 672.00, 950.00 | Total gross 2,342.00; state 131.15; federal 185.02; net 2,025.83 | Gross $2,342.00, state $131.15, federal $185.02, net $2,025.83 | Pass |
+| M5-10 | End of a full run | 10 employees | Paid + skipped + errors = 10; `TOTALS` row is last; total gross − state − federal = total net | 9 + 1 + 0 = 10, TOTALS row last, totals agree to the cent | Pass |
+| M5-11 | Summary again | Menu `2` after a run | Same numbers as shown at the end of the run | Second summary identical to the first | Pass |
