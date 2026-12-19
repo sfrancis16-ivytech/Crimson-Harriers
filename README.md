@@ -1,6 +1,6 @@
 # Crimson Harriers: Payroll Program
 
-**SDEV120 Computing Logic** · Ivy Tech Community College · Fall 2026
+**SDEV120 Computing Logic** · Ivy Tech Community College · Fall 2026<br>
 **Team:** Crimson Harriers (Red Group 1) · **Leader and testing lead:** Steven Francis
 
 This is our group term project: a payroll "program" for 10 employees, written in **pseudocode** in the style of our textbook (*Programming Logic and Design*). Nothing in here is real code that runs. The point of the project was structure, so the program is split into six modules that each do one job and fit together through a shared variable list.
