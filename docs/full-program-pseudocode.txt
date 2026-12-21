@@ -317,29 +317,34 @@ getHourlyRate()
       string    headerLine                  // the field names on the first line
       string    fileID                      // Employee ID of the current record
       num       fileRate                    // Hourly Rate of the current record
-      string    found = "N"
+      num       matchCount = 0              // how many records have this ID
+      num       rateFound = 0               // the rate on the matching record
 
    open rateFile PAY_RATES_FILE
    input headerLine from rateFile           // skip the field names
    input fileID, fileRate from rateFile     // read the first record
-   while NOT eof AND found = "N"
+   while NOT eof
       if fileID = empID then
-         hourlyRate = fileRate
-         found = "Y"
-      else
-         input fileID, fileRate from rateFile
+         matchCount = matchCount + 1
+         rateFound = fileRate
       endif
+      input fileID, fileRate from rateFile
    endwhile
    close rateFile
 
-   if found = "N" then
-      output "Employee ID ", empID, " is not on file. Employee skipped."
-      entryStatus = "SKIPPED"
+   if matchCount = 1 AND rateFound > 0 then
+      hourlyRate = rateFound
    else
-      if hourlyRate <= 0 then
-         output "The rate on file for employee ID ", empID, " is not valid. Employee skipped."
-         hourlyRate = 0
-         entryStatus = "SKIPPED"
+      entryStatus = "SKIPPED"
+      hourlyRate = 0
+      if matchCount = 0 then
+         output "Error: Employee ID not found"
+      else
+         if matchCount > 1 then
+            output "Error: Duplicate employee ID"
+         else
+            output "Error: Invalid hourly rate"
+         endif
       endif
    endif
 return

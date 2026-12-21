@@ -1,6 +1,6 @@
 # Payroll Program: System Design
 
-**Team:** Crimson Harriers (Red Group 1) · **Leader:** Steven Francis · **Final**, Dec 16, 2026
+**Team:** Crimson Harriers (Red Group 1) · **Leader:** Steven Francis · **Final**, Dec 20, 2026
 **Tool:** pseudocode, in the textbook's style (*Programming Logic and Design*)
 
 This page is the agreement that lets the three of us write our modules separately and have them fit together. If something here needs to change, tell Steven so the page and the main program get updated.
@@ -55,7 +55,7 @@ main()                              Steven
 | 3 | Gross pay | `calculateGrossPay()` | Regular pay up to 40 hours, overtime at 1.5× over 40 | Steven |
 | 4 | Taxes and net pay | `calculateTaxes()` | State tax 5.6%, federal tax 7.9%, net pay | Steven |
 | 5 | Record results | `startResults()`, `recordResults()`, `finishResults()`, `displaySummary()` | Writes each row to the spreadsheet, keeps totals, shows the summary | Steven |
-|  | Testing | Test log | 67 unit scenarios and a 10 employee run. Testing lead: Steven | Steven; second check of Modules 3 and 4 by Shenease in progress |
+|  | Testing | Test log | 68 unit scenarios and a 10 employee run. Testing lead: Steven | Steven; hand check of Module 2 by Shenease |
 
 Owners can split their module into more sub-modules if that helps. Just keep the module names that main calls.
 
@@ -142,8 +142,8 @@ Before each employee, main clears every employee variable and sets `entryStatus 
 - **Uses:** `empID`, `PAY_RATES_FILE`
 - **Sets:** `hourlyRate`
 - **The database:** the pay rates table has two fields, Employee ID (string, the **primary key**, so each ID appears once) and Hourly Rate (num). It is stored as `data/pay-rates.csv`, with the field names on the first line.
-- **Lookup:** search the table for the record whose Employee ID equals `empID`. Stop at the first match. Close the table whether or not the ID was found.
-- **Not found:** if the ID has no rate on file, output a message and set `entryStatus = "SKIPPED"`. A rate of 0 or less on file is treated the same way.
+- **Lookup:** read the whole table and count the records whose Employee ID equals `empID`. Close the table whether or not the ID was found.
+- **Not found:** if the ID has no rate on file, output a message and set `entryStatus = "SKIPPED"`. An ID that is in the table twice, or a rate of 0 or less on file, is treated the same way.
 - Do not change a `FLAGGED` status when the rate is found.
 - Main only calls this module when the employee has not been skipped.
 
@@ -173,7 +173,7 @@ Before each employee, main clears every employee variable and sets `entryStatus 
 |---|---|---|---|
 | "OK" | Everything is normal | Main, before each employee | Paid and added to the totals |
 | "FLAGGED" | Unusual but confirmed, such as hours above `MAX_HOURS` | Module 1 | Paid, added to the totals, and counted as flagged for review |
-| "SKIPPED" | Entry could not be completed, or the ID was not found | Module 1 or 2 | Not calculated. Saved as a row with zeros for rate, pay and taxes. Not in the totals |
+| "SKIPPED" | Entry could not be completed, or the ID was not found, was in the table twice, or had a bad rate | Module 1 or 2 | Not calculated. Saved as a row with zeros for rate, pay and taxes. Not in the totals |
 | "ERROR" | Calculated amounts do not make sense | Module 5 | Saved as a row for review. Not in the totals |
 
 Spell these in capital letters exactly as shown.
@@ -192,7 +192,7 @@ Spell these in capital letters exactly as shown.
 
 ## 9. Changes in the final version
 
-- Modules 3 and 4 moved from Andrea Wilson to Steven Francis. Modules 1 and 2 stay assigned to Shenease Guy. The versions in `modules/` were written by Steven for her to review, edit or replace. At the Dec 16 call Shenease took Module 2, and her version replaces Steven's when it comes in.
+- Modules 3 and 4 moved from Andrea Wilson to Steven Francis. Modules 1 and 2 were assigned to Shenease Guy. She wrote Module 2, and her version replaced Steven's on Dec 20. Module 1 was written by Steven.
 - The hierarchy chart now shows module numbers instead of names.
 
 ## 10. Changes in Draft 3

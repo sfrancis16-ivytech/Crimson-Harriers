@@ -1,8 +1,8 @@
 # Payroll Program Project Plan
 
-Final · December 19, 2026 · Prepared by Steven Francis
+Final · December 20, 2026 · Prepared by Steven Francis
 
-Crimson Harriers (Red Group 1) built a payroll program for 10 employees in pseudocode, split into six modules. All six are written and tested. What is left is Shenease's own version of Module 2 and her hand check of Modules 3 and 4 (both agreed at our December 16 call), then the final submission on December 20.
+Crimson Harriers (Red Group 1) built a payroll program for 10 employees in pseudocode, split into six modules. All six are written and tested. Shenease's Module 2 came in on December 20 and is in the final program. What is left is the final submission, due the same day.
 
 ## 1. Team
 
@@ -10,10 +10,10 @@ Crimson Harriers (Red Group 1) built a payroll program for 10 employees in pseud
 - **Group leader:** Steven Francis. The leader is confirmed at the start of each meeting and can rotate if the team agrees.
 - **Tool:** pseudocode, written in the style of our textbook, *Programming Logic and Design*.
 
-| Member | Assigned | Delivered so far (as of Dec 19) | Participation |
+| Member | Assigned | Delivered (as of Dec 20) | Participation |
 | --- | --- | --- | --- |
-| Steven Francis | Group leader and testing lead. System design, Module 0 (main program), Modules 3 and 4 (gross pay, taxes), Module 5 (record results) | Kickoff plan (Sept 26), GitHub repository (Oct 3), system design (Draft 3), hierarchy chart, Modules 0 (Draft 2) and 5, check-ins (Oct 4, Oct 18, Nov 22), test data, expected results and test log, final versions of Modules 0, 3, 4 and 5, review versions of Modules 1 and 2, and the final test run (Dec 16) | Active |
-| Shenease Guy | Module 1 (employee information), Module 2 (rate lookup), and the pay rates table | Accepted her modules (Sept 29). Asked to meet (Oct 18, Nov 22). Joined the Dec 16 Zoom call and took on her own version of Module 2 plus a hand check of Modules 3 and 4. In progress | Replies in the group discussion and the Inbox |
+| Steven Francis | Group leader and testing lead. System design, Module 0 (main program), Modules 3 and 4 (gross pay, taxes), Module 5 (record results) | Kickoff plan (Sept 26), GitHub repository (Oct 3), system design (Draft 3), hierarchy chart, Modules 0 (Draft 2) and 5, check-ins (Oct 4, Oct 18, Nov 22), test data, expected results and test log, final versions of Modules 0, 1, 3, 4 and 5, and the final test runs (Dec 16, 19 and 20) | Active |
+| Shenease Guy | Module 1 (employee information), Module 2 (rate lookup), and the pay rates table | Accepted her modules (Sept 29). Asked to meet (Oct 18, Nov 22). Joined the Dec 16 Zoom call. Module 2, with a hand check of it (Dec 20) | Replies in the group discussion and the Inbox |
 | Andrea Wilson | Module 3 (gross pay), Module 4 (taxes and net pay) | No draft | No reply to any group post since the project began |
 
 ## 2. Scope and success
@@ -96,9 +96,9 @@ Every step has an owner and a target date. Steps up to October 18 are history. T
 | Final test run: 10 employees and 67 scenarios | Steven (testing lead) | Dec 16 | Done, all pass |
 | Final report and results workbook | Steven | Dec 16 | Ready for team review |
 | First Zoom call | Steven, Shenease | Dec 16 | Held |
-| Shenease writes her own version of Module 2 | Shenease | Dec 18 | In progress |
-| Second person check: Shenease hand-checks Modules 3 and 4 | Shenease | Dec 18 | In progress |
-| Last test run | Steven | Dec 19 | Done, all pass. Run again once Module 2 comes in |
+| Shenease writes her own version of Module 2 | Shenease | Dec 18 | Done Dec 20 |
+| Second person check: Shenease hand-checks Modules 3 and 4 | Shenease | Dec 18 | Not received |
+| Last test run, with Shenease's Module 2 | Steven | Dec 20 | Done, 10 of 10 and 68 of 68 pass |
 | Final files uploaded to GitHub | Steven | Dec 19 | Done |
 | Final project submitted by the leader; each member submits a peer evaluation | Steven; each member | Dec 20, 11:59 PM | Open |
 
@@ -114,7 +114,7 @@ Security checks stop bad data at three points: when it is entered, before it is 
 | Skipped employees are never sent to the pay calculations | 0 | Steven |
 | Name is not blank, ID is in the right format, dependents is a whole number, hours is a number and not negative | 1 | Shenease |
 | Unusual hours (above 60) must be confirmed by the clerk and are flagged for review | 1 | Shenease |
-| Employee ID must exist in the rate table | 2 | Shenease |
+| Employee ID must be in the rate table exactly once, with a rate above zero | 2 | Shenease |
 | Pay amounts must make sense before saving: rate above 0, gross and net not negative, net not more than gross | 5 | Steven |
 
 All of these checks are written and tested. Skip confirmed that confirming and flagging unusual hours is fine as long as we explain it (Oct 11).
@@ -126,9 +126,9 @@ Every employee is given a status of OK, FLAGGED, SKIPPED or ERROR. The status is
 Every module is tested on its own, and the whole program is run with 10 made-up employees.
 
 - **Testing lead:** Steven Francis
-- **Unit tests:** 67 scenarios across the six modules, all passing on Dec 16. The results are filled in at the end of each module file.
-- **Integration test:** one full run of 10 employees on Dec 16. Every cell matched the expected results calculated in advance (`data/payroll-results-sample.csv`).
-- **Second person check:** in progress. Shenease is checking Modules 3 and 4 by hand (agreed Dec 16).
+- **Unit tests:** 68 scenarios across the six modules, all passing on Dec 20. The results are filled in at the end of each module file.
+- **Integration test:** one full run of 10 employees, last repeated on Dec 20. Every cell matched the expected results calculated in advance (`data/payroll-results-sample.csv`).
+- **Second person check:** Shenease checked Module 2 by hand with four employee IDs. The hand check of Modules 3 and 4 was not received.
 - **Evidence:** the completed test log (`tests/test-log.md`) and the results spreadsheet, checked against the expected results in `data/payroll-results-sample.csv`.
 
 Test cases for the full run (all pass):
@@ -158,7 +158,7 @@ We talk in the IvyLearn group and keep the pseudocode in a public GitHub reposit
 
 ## 8. Meeting log
 
-Our first Zoom call (Steven and Shenease) was on Wednesday, December 16. Shenease took on Module 2 and the hand check of Modules 3 and 4. Before that, decisions were made in the IvyLearn group discussions, the Inbox and the check-ins. Andrea has not replied to any post. The full log is in `check-ins/meeting-log.md`.
+Our first Zoom call (Steven and Shenease) was on Wednesday, December 16. Shenease took on Module 2 and the hand check of Modules 3 and 4. Her Module 2 came in on December 20. Before that, decisions were made in the IvyLearn group discussions, the Inbox and the check-ins. Andrea has not replied to any post. The full log is in `check-ins/meeting-log.md`.
 
 ## 9. How the pseudocode uses the course concepts
 
