@@ -1,6 +1,6 @@
 # Test Log
 
-**Testing lead:** Steven Francis (no one else volunteered, so the role defaulted to the leader as planned) · **Started:** October 17, 2026 · **Updated:** December 19, 2026
+**Testing lead:** Steven Francis (no one else volunteered, so the role defaulted to the leader as planned) · **Started:** October 17, 2026 · **Updated:** December 20, 2026
 
 This log holds every test for the payroll program, the result we expect, and the result we actually got.
 
@@ -36,19 +36,19 @@ Taxes are 5.6% (state) and 7.9% (federal) of gross pay, each rounded to the cent
 
 **Expected summary after the run:** 9 employees paid (1 of them flagged), 1 skipped, 0 errors. Total gross $8,111.75, state tax $454.26, federal tax $640.83, net pay $7,016.66.
 
-**Actual summary (Dec 16):** 9 paid (1 flagged), 1 skipped, 0 errors. Total gross $8,111.75, state $454.26, federal $640.83, net $7,016.66. Every cell of the results spreadsheet matched the expected file.
+**Actual summary (Dec 20):** 9 paid (1 flagged), 1 skipped, 0 errors. Total gross $8,111.75, state $454.26, federal $640.83, net $7,016.66. Every cell of the results spreadsheet matched the expected file.
 
 ## 2. Unit tests: each module on its own
 
-Each module file ends with its own table of test scenarios. The plan was for each module to be checked by someone other than its author. Shenease is checking Modules 3 and 4 by hand (agreed at the Dec 16 call). The rest are still open.
+Each module file ends with its own table of test scenarios. The plan was for each module to be checked by someone other than its author. Shenease checked Module 2 by hand with four employee IDs. She also took on a hand check of Modules 3 and 4 at the Dec 16 call, which has not come in as of Dec 20.
 
-| Module | Scenarios | Written by | Trace run (Dec 16) | Second person check |
+| Module | Scenarios | Written by | Trace run (Dec 20) | Second person check |
 |---|---|---|---|---|
 | [Module 0: Main program](../modules/module-0-main.md) | 11 (M0-1 to M0-11) | Steven | 11 of 11 pass | Shenease, open |
-| [Module 1: Employee information](../modules/module-1-employee-info.md) | 17 (M1-1 to M1-17) | Steven, for Shenease to review | 17 of 17 pass | Shenease, open |
-| [Module 2: Rate lookup](../modules/module-2-rate-lookup.md) | 10 (M2-1 to M2-10) | Steven, for Shenease to review | 10 of 10 pass | Shenease, open |
-| [Module 3: Gross pay](../modules/module-3-gross-pay.md) | 9 (M3-1 to M3-9) | Steven | 9 of 9 pass | Shenease, in progress |
-| [Module 4: Taxes and net pay](../modules/module-4-taxes-net-pay.md) | 9 (M4-1 to M4-9) | Steven | 9 of 9 pass | Shenease, in progress |
+| [Module 1: Employee information](../modules/module-1-employee-info.md) | 17 (M1-1 to M1-17) | Steven | 17 of 17 pass | Shenease, open |
+| [Module 2: Rate lookup](../modules/module-2-rate-lookup.md) | 11 (M2-1 to M2-11) | Shenease | 11 of 11 pass | Trace run by Steven |
+| [Module 3: Gross pay](../modules/module-3-gross-pay.md) | 9 (M3-1 to M3-9) | Steven | 9 of 9 pass | Shenease, not received |
+| [Module 4: Taxes and net pay](../modules/module-4-taxes-net-pay.md) | 9 (M4-1 to M4-9) | Steven | 9 of 9 pass | Shenease, not received |
 | [Module 5: Record results](../modules/module-5-record-results.md) | 11 (M5-1 to M5-11) | Steven | 11 of 11 pass | Shenease, open |
 
 ## 3. Security tests
@@ -63,6 +63,7 @@ These tests prove the security checks work. Each one is also listed in a table a
 | Names not blank, ID exactly 4 digits, dependents a whole number | M1-2 to M1-8, M1-16 |
 | Unusual hours confirmed and flagged | Integration 7, M1-11, M1-12, M1-17 |
 | Employee ID must be on file, with a rate above zero | Integration 9, M0-9, M2-5, M2-7, M2-10 |
+| Employee ID must be in the table only once | M2-11 |
 | Pay amounts sanity-checked before saving | M5-6, M5-7 |
 | No values carry over between employees | M0-10 |
 
@@ -72,6 +73,8 @@ Add one row each time a test is run. Newest at the top.
 
 | Date | Test(s) | Tester | Result | Notes |
 |---|---|---|---|---|
+| Dec 20 | Integration 1 to 10, all 68 unit scenarios | Trace script, for the testing lead | Pass, 0 differences | Shenease's Module 2 is in. M2-11 (duplicate ID) was added. The 12 planted bugs were run again and all 12 were caught |
+| Dec 20 | Module 2, IDs 1001, 9999, 1002 (in the table twice) and 1003 (rate of 0) | Shenease, by hand | Match | 1001 gets $18.00. The other three are skipped with a rate of $0.00 |
 | Dec 19 | Integration 1 to 10, all 67 unit scenarios | Trace script, for the testing lead | Pass, 0 differences | Re-run before the files went up on GitHub. No changes since Dec 16. Will run again when Shenease's Module 2 comes in |
 | Dec 16 | Integration 1 to 10, all 67 unit scenarios | Trace script, for the testing lead | Pass, 0 differences | Final files in `modules/`. The logic was also broken on purpose in 12 places (overtime rate, 40-hour limit, tax base, hour limits, blank names, ID check, negative rate, login tries, carry-over, sanity check, totals reset) and the tests caught all 12. A follow-up check the same day found that names of only spaces were accepted. Module 1 was fixed with `trim()` and three scenarios were added |
 | Nov 21 | Integration 1 to 10 (dry run), M0-1 to M0-4, M0-11, M1, M2, M3, M4, M5-9 | Script, for the testing lead | Pass, 0 differences | Dry run with the staged drafts of Modules 1 to 4, not the final ones. Checked with a line-by-line translation of the pseudocode. Details in [integration-dry-run.md](integration-dry-run.md) |
