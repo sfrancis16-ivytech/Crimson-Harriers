@@ -7,15 +7,14 @@ This is our group term project: a payroll "program" for 10 employees, written in
 
 ![Hierarchy chart of the payroll program](docs/hierarchy-chart.png)
 
-## Where things stand (Dec 19, 2026)
+## Where things stand (Dec 20, 2026)
 
 | | |
 |---|---|
 | Modules written | 6 of 6 |
 | Full 10 employee run | 10 of 10 cases pass |
-| Module test scenarios | 67 of 67 pass |
+| Module test scenarios | 68 of 68 pass |
 | Run totals | Gross $8,111.75 · State tax $454.26 · Federal tax $640.83 · Net $7,016.66 |
-| Still coming | Shenease's own version of Module 2, and her hand check of Modules 3 and 4 |
 | Final submission | Sun, Dec 20, 11:59 PM (IvyLearn) |
 
 ## What the program does
@@ -30,14 +29,14 @@ This is our group term project: a payroll "program" for 10 employees, written in
    5. saves a row to the results spreadsheet
 4. A summary shows the counts and totals.
 
-Every employee ends up with a status of **OK**, **FLAGGED** (unusual hours, confirmed by the clerk and still paid), **SKIPPED** (bad entry or ID not on file) or **ERROR** (the amounts failed a last sanity check). The status is saved on the row, so the spreadsheet itself shows what each check did.
+Every employee ends up with a status of **OK**, **FLAGGED** (unusual hours, confirmed by the clerk and still paid), **SKIPPED** (bad entry, ID not on file or in the table twice, or a bad rate) or **ERROR** (the amounts failed a last sanity check). The status is saved on the row, so the spreadsheet itself shows what each check did.
 
 ## Team
 
 | Member | Role | Work |
 |---|---|---|
-| Steven Francis | Group leader, testing lead | System design and hierarchy chart, Modules 0, 3, 4 and 5, the current versions of Modules 1 and 2, test data, test runs, project plan, check-ins and this repository |
-| Shenease Guy | Team member | Assigned Modules 1 and 2. At our Dec 16 call she took Module 2 (writing her own version) and a hand check of Modules 3 and 4. In progress |
+| Steven Francis | Group leader, testing lead | System design and hierarchy chart, Modules 0, 1, 3, 4 and 5, test data, test runs, project plan, check-ins and this repository |
+| Shenease Guy | Team member | Wrote Module 2, including the rule to skip duplicate IDs, and checked it by hand with four employee IDs |
 | Andrea Wilson | Team member | Originally assigned Modules 3 and 4. No work received, so I wrote them |
 
 ## Files
@@ -47,8 +46,8 @@ Every employee ends up with a status of **OK**, **FLAGGED** (unusual hours, conf
 | Module | File | What it does | Written by |
 |---|---|---|---|
 | 0 | [module-0-main.md](modules/module-0-main.md) | Access code, menu, the 10 employee loop, calls everything else in order | Steven |
-| 1 | [module-1-employee-info.md](modules/module-1-employee-info.md) | Name, ID, dependents and hours, each with its own checks and 3 tries | Steven, for Shenease to review |
-| 2 | [module-2-rate-lookup.md](modules/module-2-rate-lookup.md) | Finds the hourly rate in the pay rates table by employee ID | Steven, until Shenease's version comes in |
+| 1 | [module-1-employee-info.md](modules/module-1-employee-info.md) | Name, ID, dependents and hours, each with its own checks and 3 tries | Steven |
+| 2 | [module-2-rate-lookup.md](modules/module-2-rate-lookup.md) | Finds the hourly rate in the pay rates table by employee ID, and skips an ID that is missing or in the table twice | Shenease |
 | 3 | [module-3-gross-pay.md](modules/module-3-gross-pay.md) | Regular pay and overtime | Steven |
 | 4 | [module-4-taxes-net-pay.md](modules/module-4-taxes-net-pay.md) | State tax, federal tax, net pay | Steven |
 | 5 | [module-5-record-results.md](modules/module-5-record-results.md) | Sanity check, spreadsheet rows, totals and the summary | Steven |
@@ -69,7 +68,7 @@ The whole program in one plain text file is [docs/full-program-pseudocode.txt](d
 | File | What it is |
 |---|---|
 | [test-log.md](tests/test-log.md) | Every test with its expected and actual result, the security test map and the run log |
-| [integration-dry-run.md](tests/integration-dry-run.md) | The first full run from Nov 21 (kept as history, replaced by the Dec 16 run) |
+| [integration-dry-run.md](tests/integration-dry-run.md) | The first full run from Nov 21 (kept as history, replaced by the final runs) |
 
 ### `data/`: the database and the results
 
@@ -92,7 +91,7 @@ The whole program in one plain text file is [docs/full-program-pseudocode.txt](d
 Pseudocode doesn't run on a computer, so every test is a **desk check**: follow the statements in order, keep track of each variable, and compare the outcome with an answer worked out ahead of time. For the final runs I used a small trace script that reads the pseudocode straight out of `modules/` and does the following along for me (it holds no payroll rules of its own, so the results come from the pseudocode and nothing else).
 
 - **10 made up employees,** four of them meant to cause trouble: 80 hours (confirmed and flagged), negative hours, the word "forty" in the hours field, and an ID that isn't on file. Every value matched the expected spreadsheet to the cent.
-- **67 module scenarios,** with expected and actual results in the table at the bottom of each module file.
+- **68 module scenarios,** with expected and actual results in the table at the bottom of each module file.
 - **12 planted bugs** (overtime at the regular rate, taxes on the wrong amount, negative hours let through and so on). The tests caught all 12.
 - **One real bug found and fixed.** A name made of only spaces was being accepted. Module 1 now trims it and refuses it, and there's a test so it stays fixed.
 
@@ -110,13 +109,14 @@ The security checks and the tests that prove each one are mapped in section 3 of
 - [x] At least 3 modules (six)
 - [x] Proof that security checks were applied
 - [x] At least 10 test cases, with results
-- [ ] Every team member writes some of the pseudocode (Shenease's Module 2 is in progress)
+- [x] Team members write some of the pseudocode (Steven and Shenease. No work was received from Andrea)
 
 ## Decisions worth knowing
 
 - **Dependents are only recorded.** They're saved in the spreadsheet but don't change any tax (confirmed by our instructor, Oct 11).
 - **Unusual hours are confirmed and flagged, not refused.** Above 60 hours the clerk has to confirm, and the row is marked FLAGGED for review. Above 168 hours it can't be real, so it's refused.
 - **The clerk never types a pay rate.** It only comes from the pay rates table, so if an ID isn't on file nobody gets paid under it.
+- **An ID that's in the pay rates table twice is skipped.** This was Shenease's call. Using the first rate could lead to a wrong payment.
 - **Each tax is rounded to the cent before it's subtracted,** so gross minus both taxes always equals net exactly.
 
 ## A note from me
