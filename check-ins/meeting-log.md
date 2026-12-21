@@ -16,6 +16,9 @@ All of this happened in the IvyLearn group discussions, unless noted.
 
 | Date | Who | What |
 |---|---|---|
+| Dec 20 | Steven | Put Shenease's Module 2 into the program, added a test for duplicate IDs and re-ran everything (10 of 10 cases, 68 of 68 scenarios, all pass) |
+| Dec 20 | Shenease | Sent her Module 2 and her hand check of it (Inbox) |
+| Dec 19 | Shenease | Said Canvas would not let her attach her documents and asked to send screenshots (Inbox) |
 | Dec 19 | Steven | Re-ran every test (10 of 10 cases, 67 of 67 scenarios, all pass) and uploaded the final files to GitHub |
 | Dec 18 | Steven | Asked Shenease for an ETA on Module 2 and the test sheet (Inbox) |
 | Dec 16 | Steven | Sent Shenease the instructions, the Module 2 worksheet and the test sheet after the call (Inbox) |
@@ -41,4 +44,4 @@ All of this happened in the IvyLearn group discussions, unless noted.
 | Sept 29 | Shenease | Accepted Modules 1 and 2; asked to be contacted through an Inbox thread |
 | Sept 26 | Steven | Posted the proposed plan, module split and questions for the team |
 
-Andrea Wilson has not replied to any post as of Dec 19. No module drafts were placed in the group Files by Oct 25.
+Andrea Wilson has not replied to any post as of Dec 20. No module drafts were placed in the group Files by Oct 25.
