@@ -1,6 +1,6 @@
 # Module 1: Employee Information
 
-**Assigned to:** Shenease Guy · **This version written by:** Steven Francis, for Shenease to review, edit or replace · **Status:** Ready for review (Dec 16, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
+**Written by:** Steven Francis (assigned to Shenease Guy) · **Status:** Final (Dec 16, 2026) · **Style:** textbook pseudocode (*Programming Logic and Design*)
 
 ## What this module does
 
